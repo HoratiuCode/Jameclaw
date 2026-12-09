@@ -17,6 +17,8 @@ docker compose -f docker/docker-compose.yml --profile gateway up
 # The container prints "First-run setup complete." and stops.
 
 # 3. Set your API keys
+# The image runs as uid 1000 (user jameclaw). Compose mounts this directory
+# at /home/jameclaw/.jameclaw, which is $JAMECLAW_HOME inside the container.
 vim docker/data/config.json   # Set provider API keys, bot tokens, etc.
 
 # 4. Start

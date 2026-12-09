@@ -100,16 +100,19 @@ Requires Go 1.25.8 or newer. `go install` builds the default branch of [HoratiuC
 
 ```bash
 go install github.com/HoratiuCode/jameclaw/cmd/jameclaw@latest
-```
-
-The web console and the terminal launcher are separate programs:
-
-```bash
-go install github.com/HoratiuCode/jameclaw/web/backend@latest
 go install github.com/HoratiuCode/jameclaw/cmd/jameclaw-launcher-tui@latest
 ```
 
-`go install` puts the binaries in `$(go env GOPATH)/bin`. On a fresh machine, or after `jameclaw uninstall`, run `jameclaw install` before `jameclaw`. `jameclaw` by itself does not start onboarding.
+The web console package lives in `web/backend`, so `go install` names that binary `backend`. `jameclaw` looks for `jameclaw-web` on `PATH` (override with `JAMECLAW_WEB_BINARY`). Rename it after install:
+
+```bash
+go install github.com/HoratiuCode/jameclaw/web/backend@latest
+mv "$(go env GOPATH)/bin/backend" "$(go env GOPATH)/bin/jameclaw-web"
+```
+
+On Windows the installed file is `backend.exe`; rename it to `jameclaw-web.exe`.
+
+`go install` puts the binaries in `$(go env GOPATH)/bin`. On a fresh machine, or after `jameclaw uninstall`, run `jameclaw install` before `jameclaw`. `jameclaw` by itself does not start onboarding. From a checkout, `make install-startup` installs the web console under the name `jameclaw-web`.
 
 ### Build from source
 
