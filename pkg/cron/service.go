@@ -123,6 +123,9 @@ type CronService struct {
 	gronx             *gronx.Gronx
 	parallelSem       chan struct{}
 	parallelWaitGroup sync.WaitGroup
+	// loopWait tracks the scheduler goroutine so Stop returns only after it
+	// has finished writing the store and heartbeat files.
+	loopWait sync.WaitGroup
 	// Size and mtime of jobs.json when this process last read or wrote it,
 	// used to pick up changes written by another process.
 	storeModTime time.Time
@@ -172,7 +175,12 @@ func (cs *CronService) Start() error {
 		cs.wakeChan = make(chan struct{})
 	}
 	cs.running = true
-	go cs.runLoop(cs.stopChan)
+	stop := cs.stopChan
+	cs.loopWait.Add(1)
+	go func() {
+		defer cs.loopWait.Done()
+		cs.runLoop(stop)
+	}()
 
 	return nil
 }
@@ -192,6 +200,7 @@ func (cs *CronService) Stop() {
 	}
 	cs.mu.Unlock()
 	cs.parallelWaitGroup.Wait()
+	cs.loopWait.Wait()
 }
 
 func (cs *CronService) runLoop(stopChan chan struct{}) {

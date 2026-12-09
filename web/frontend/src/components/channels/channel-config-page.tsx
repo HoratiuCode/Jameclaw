@@ -235,10 +235,6 @@ function isMissingRequiredValue(value: unknown): boolean {
   return false
 }
 
-function getChannelDocSlug(channelName: string): string {
-  return channelName.replaceAll("_", "-")
-}
-
 const CHANNELS_WITHOUT_DOCS = new Set([
   "jame",
   "wecom",
@@ -249,7 +245,7 @@ const CHANNELS_WITHOUT_DOCS = new Set([
 ])
 
 export function ChannelConfigPage({ channelName }: ChannelConfigPageProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const gateway = useAtomValue(gatewayAtom)
 
   const [loading, setLoading] = useState(true)
@@ -327,16 +323,10 @@ export function ChannelConfigPage({ channelName }: ChannelConfigPageProps) {
   const docsUrl = useMemo(() => {
     if (!channel) return ""
     if (CHANNELS_WITHOUT_DOCS.has(channel.name)) return ""
-    const language = (
-      i18n.resolvedLanguage ??
-      i18n.language ??
-      ""
-    ).toLowerCase()
-    const base = language.startsWith("zh")
-      ? "https://docs.jameclaw.io/zh-Hans/docs/channels"
-      : "https://docs.jameclaw.io/docs/channels"
-    return `${base}/${getChannelDocSlug(channel.name)}`
-  }, [channel, i18n.language, i18n.resolvedLanguage])
+    // docs.jameclaw.io does not resolve. Channel pages are not published;
+    // the live docs site is a single page.
+    return "https://jameclaw.xyz/jameclaw-docs"
+  }, [channel])
 
   const channelDisplayName = useMemo(() => {
     if (!channel) return channelName

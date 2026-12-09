@@ -127,18 +127,19 @@ Any ARM64 Android phone (2015+) with 1GB+ RAM. Install [Termux](https://github.c
 ## 6. How to Test & Contribute
 
 ```bash
-# 1. Download for your architecture
-wget https://github.com/HoratiuCode/jameclaw/releases/latest/download/jameclaw_Linux_arm64.tar.gz
-tar xzf jameclaw_Linux_arm64.tar.gz
+# 1. Build for the board. This repo does not publish release binaries.
+git clone https://github.com/HoratiuCode/Jameclaw.git
+cd Jameclaw
+make build-linux-arm64   # or build-linux-arm, build-linux-mipsle, build-all
 
 # 2. Initialize
-./jameclaw onboard
+./build/jameclaw-linux-arm64 onboard
 
 # 3. Test
-./jameclaw agent -m "Hello, what board am I running on?"
+./build/jameclaw-linux-arm64 agent -m "Hello, what board am I running on?"
 ```
 
-Available builds: `linux-amd64`, `linux-arm64`, `linux-arm`, `linux-riscv64`, `linux-loong64`, `linux-mipsle`
+Makefile targets: `linux-amd64` (`make build-all`), `linux-arm64`, `linux-arm`, `linux-riscv64`, `linux-loong64`, `linux-mipsle`.
 
 ### Add Your Hardware
 

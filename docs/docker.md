@@ -8,8 +8,8 @@ You can also run JameClaw using Docker Compose without installing anything local
 
 ```bash
 # 1. Clone this repo
-git clone https://github.com/HoratiuCode/jameclaw.git
-cd jameclaw
+git clone https://github.com/HoratiuCode/Jameclaw.git
+cd Jameclaw
 
 # 2. First run — auto-generates docker/data/config.json then exits
 #    (only triggers when both config.json and workspace/ are missing)
@@ -60,8 +60,8 @@ docker compose -f docker/docker-compose.yml run --rm jameclaw-agent
 ### Update
 
 ```bash
-docker compose -f docker/docker-compose.yml pull
-docker compose -f docker/docker-compose.yml --profile gateway up -d
+# Images are built from this repo. There is no published jameclaw image to pull.
+docker compose -f docker/docker-compose.yml --profile gateway up -d --build
 ```
 
 ### 🚀 Quick Start

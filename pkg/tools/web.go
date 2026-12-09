@@ -23,7 +23,7 @@ import (
 
 const (
 	userAgent       = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-	userAgentHonest = "jameclaw/%s (+https://github.com/HoratiuCode/jameclaw; AI assistant bot)"
+	userAgentHonest = "jameclaw/%s (+https://github.com/HoratiuCode/Jameclaw; AI assistant bot)"
 
 	// HTTP client timeouts for web tool providers.
 	searchTimeout     = 10 * time.Second // Brave, Tavily, DuckDuckGo

@@ -1,10 +1,19 @@
+# HoratiuCode/Jameclaw does not publish images. docker.io/sipeed/jameclaw
+# does not exist. Upstream PicoClaw publishes docker.io/sipeed/picoclaw,
+# which is not this tree. Agent and gateway build from docker/Dockerfile.
+# The launcher profile expects a locally tagged jameclaw:launcher image;
+# build the web console with `make build-launcher` (no launcher Dockerfile
+# in this repo yet).
 services:
   # ─────────────────────────────────────────────
   # JameClaw Agent (one-shot query)
   #   docker compose -f docker/docker-compose.yml run --rm jameclaw-agent -m "Hello"
   # ─────────────────────────────────────────────
   jameclaw-agent:
-    image: docker.io/sipeed/jameclaw:latest
+    image: jameclaw:latest
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
     container_name: jameclaw-agent
     profiles:
       - agent
@@ -22,7 +31,10 @@ services:
   #   docker compose -f docker/docker-compose.yml --profile gateway up
   # ─────────────────────────────────────────────
   jameclaw-gateway:
-    image: docker.io/sipeed/jameclaw:latest
+    image: jameclaw:latest
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
     container_name: jameclaw-gateway
     restart: on-failure
     profiles:
@@ -38,7 +50,7 @@ services:
   #   docker compose -f docker/docker-compose.yml --profile launcher up
   # ─────────────────────────────────────────────
   jameclaw-launcher:
-    image: docker.io/sipeed/jameclaw:launcher
+    image: jameclaw:launcher
     container_name: jameclaw-launcher
     restart: on-failure
     profiles:
