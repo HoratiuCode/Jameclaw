@@ -47,8 +47,10 @@ For substantial new features, please open an issue first to discuss the design b
    ```
 3. Add the upstream remote:
    ```bash
-   git remote add upstream https://github.com/sipeed/jameclaw.git
+   git remote add upstream https://github.com/HoratiuCode/Jameclaw.git
    ```
+
+JameClaw is a fork of [PicoClaw](https://github.com/sipeed/picoclaw). Pull requests here target HoratiuCode/Jameclaw. PicoClaw stays the upstream project this code is derived from.
 
 ---
 

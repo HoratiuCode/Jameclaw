@@ -1,19 +1,34 @@
+# HoratiuCode/Jameclaw does not publish images. docker.io/sipeed/jameclaw
+# does not exist. Upstream PicoClaw publishes docker.io/sipeed/picoclaw,
+# which is not this tree. Agent and gateway build from docker/Dockerfile.
+# The launcher profile expects a locally tagged jameclaw:launcher image;
+# build the web console with `make build-launcher` (no launcher Dockerfile
+# in this repo yet).
 services:
   # ─────────────────────────────────────────────
   # JameClaw Agent (one-shot query)
   #   docker compose -f docker/docker-compose.yml run --rm jameclaw-agent -m "Hello"
   # ─────────────────────────────────────────────
   jameclaw-agent:
-    image: docker.io/sipeed/jameclaw:latest
+    image: jameclaw:latest
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
     container_name: jameclaw-agent
     profiles:
       - agent
     # Uncomment to access host network; leave commented unless needed.
     #extra_hosts:
     #  - "host.docker.internal:host-gateway"
+    environment:
+      - JAMECLAW_HOME=/home/jameclaw/.jameclaw
     volumes:
-      - ./data:/root/.jameclaw
-    entrypoint: ["jameclaw", "agent"]
+      - ./data:/home/jameclaw/.jameclaw
+    # Keep "agent" in the entrypoint so `compose run jameclaw-agent -m "..."`
+    # appends flags after it. An empty command drops the image's default CMD
+    # (`gateway`), which would otherwise be inserted as well.
+    entrypoint: ["/usr/local/bin/entrypoint.sh", "agent"]
+    command: []
     stdin_open: true
     tty: true
 
@@ -22,7 +37,10 @@ services:
   #   docker compose -f docker/docker-compose.yml --profile gateway up
   # ─────────────────────────────────────────────
   jameclaw-gateway:
-    image: docker.io/sipeed/jameclaw:latest
+    image: jameclaw:latest
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
     container_name: jameclaw-gateway
     restart: on-failure
     profiles:
@@ -30,23 +48,26 @@ services:
     # Uncomment to access host network; leave commented unless needed.
     #extra_hosts:
     #  - "host.docker.internal:host-gateway"
+    environment:
+      - JAMECLAW_HOME=/home/jameclaw/.jameclaw
     volumes:
-      - ./data:/root/.jameclaw
+      - ./data:/home/jameclaw/.jameclaw
 
   # ─────────────────────────────────────────────
   # JameClaw Launcher (Web Console + Gateway)
   #   docker compose -f docker/docker-compose.yml --profile launcher up
   # ─────────────────────────────────────────────
   jameclaw-launcher:
-    image: docker.io/sipeed/jameclaw:launcher
+    image: jameclaw:launcher
     container_name: jameclaw-launcher
     restart: on-failure
     profiles:
       - launcher
     environment:
       - JAMECLAW_GATEWAY_HOST=0.0.0.0
+      - JAMECLAW_HOME=/home/jameclaw/.jameclaw
     ports:
       - "127.0.0.1:18800:18800"
       - "127.0.0.1:18790:18790"
     volumes:
-      - ./data:/root/.jameclaw
+      - ./data:/home/jameclaw/.jameclaw

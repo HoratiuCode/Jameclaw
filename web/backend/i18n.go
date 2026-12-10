@@ -75,7 +75,7 @@ var translations = map[Language]map[TranslationKey]string{
 		MenuQuit:             "Quit",
 		MenuQuitTooltip:      "Exit JameClaw",
 		Exiting:              "Exiting JameClaw...",
-		DocUrl:               "https://docs.jameclaw.io/docs/",
+		DocUrl:               "https://jameclaw.xyz/jameclaw-docs",
 	},
 	LanguageChinese: {
 		AppTooltip:           "%s - Web Console",
@@ -102,7 +102,7 @@ var translations = map[Language]map[TranslationKey]string{
 		MenuQuit:             "Quit",
 		MenuQuitTooltip:      "Exit JameClaw",
 		Exiting:              "Exiting JameClaw...",
-		DocUrl:               "https://docs.jameclaw.io/docs/",
+		DocUrl:               "https://jameclaw.xyz/jameclaw-docs",
 	},
 }
 

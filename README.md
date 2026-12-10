@@ -16,7 +16,7 @@
     <img src="https://img.shields.io/badge/Context-Workspace%20Aware-e76f51?style=flat" alt="Workspace Aware">
     <br>
     <a href="https://jameclaw.xyz/"><img src="https://img.shields.io/badge/Website-jameclaw.xyz-blue?style=flat&logo=google-chrome&logoColor=white" alt="Website"></a>
-    <a href="https://jameclaw.xyz/docs/"><img src="https://img.shields.io/badge/Docs-Official-007acc?style=flat&logo=read-the-docs&logoColor=white" alt="Docs"></a>
+    <a href="https://jameclaw.xyz/jameclaw-docs"><img src="https://img.shields.io/badge/Docs-Official-007acc?style=flat&logo=read-the-docs&logoColor=white" alt="Docs"></a>
   </p>
 
 **English**
@@ -36,7 +36,7 @@ This repository is tuned around the workflow that exists in the code today:
 - keep runtime state under `~/.jameclaw`
 - use the TUI launcher when working over SSH or on headless machines
 
-If you are using this fork day to day, the launcher experience is the main entry point, not the older promo-heavy hardware/demo copy.
+If you are using JameClaw day to day, the launcher experience is the main entry point, not the older promo-heavy hardware/demo copy.
 
 ## 🧭 How JameClaw Works
 
@@ -68,7 +68,7 @@ All of those entry points share the same local runtime state under `~/.jameclaw`
 > * **NOTE:** JameClaw is in early rapid development. There may be unresolved security issues. Do not deploy to production before v1.0.
 > * **NOTE:** JameClaw has recently merged many PRs. Recent builds may use 10-20MB RAM. Resource optimization is planned after feature stabilization.
 
-## ✨ What This Fork Focuses On
+## ✨ What JameClaw Focuses On
 
 - **Web console first**: local browser UI for chat, configuration, and day-to-day operations
 - **Real terminal/TUI workflow**: multiline input, slash autocomplete, interrupt/redirect, streaming tool output, and resumable sessions for direct shell work
@@ -92,63 +92,51 @@ For the internal step-by-step implementation checklist, see [docs/implementation
 
 ## 📦 Install
 
-### Download from jameclaw.xyz (Recommended)
+JameClaw is a Go module at `github.com/HoratiuCode/jameclaw`. The npm package `jameclaw` is not published, and this repository has no GitHub Release binaries. Install with Go, or build from a checkout. Setup notes live at **[jameclaw.xyz/jameclaw-docs](https://jameclaw.xyz/jameclaw-docs)**.
 
-Visit **[jameclaw.xyz](https://jameclaw.xyz/)** — the official website auto-detects your platform and provides one-click download. No need to manually pick an architecture.
+### Install with Go
 
-Install and setup docs: **[jameclaw.xyz/docs](https://jameclaw.xyz/docs/)**.
-
-After installing the binary, the first setup step is:
+Requires Go 1.25.8 or newer. `go install` builds the default branch of [HoratiuCode/Jameclaw](https://github.com/HoratiuCode/Jameclaw).
 
 ```bash
-jameclaw install
+go install github.com/HoratiuCode/jameclaw/cmd/jameclaw@latest
+go install github.com/HoratiuCode/jameclaw/cmd/jameclaw-launcher-tui@latest
 ```
 
-`jameclaw` by itself no longer starts onboarding automatically. On a fresh machine, or after `jameclaw uninstall`, run `jameclaw install` first, then run `jameclaw` normally.
-
-### Download precompiled binary
-
-Alternatively, download the binary for your platform from the [GitHub Releases](./releases) page.
-
-### Install via npm
-
-If you prefer a Node-based install flow, JameClaw can also be installed through npm. The npm package is a thin wrapper that downloads the native release binary for your platform during install.
+The web console package lives in `web/backend`, so `go install` names that binary `backend`. `jameclaw` looks for `jameclaw-web` on `PATH` (override with `JAMECLAW_WEB_BINARY`). Rename it after install:
 
 ```bash
-npm install -g jameclaw
-jameclaw install
+go install github.com/HoratiuCode/jameclaw/web/backend@latest
+mv "$(go env GOPATH)/bin/backend" "$(go env GOPATH)/bin/jameclaw-web"
 ```
 
-If you want to skip the download during package installation, set `JAMECLAW_NPM_SKIP_DOWNLOAD=1` and let the wrapper fetch the binary on first run instead.
+On Windows the installed file is `backend.exe`; rename it to `jameclaw-web.exe`.
 
-### Build from source (for development)
+`go install` puts the binaries in `$(go env GOPATH)/bin`. On a fresh machine, or after `jameclaw uninstall`, run `jameclaw install` before `jameclaw`. `jameclaw` by itself does not start onboarding. From a checkout, `make install-startup` installs the web console under the name `jameclaw-web`.
+
+### Build from source
 
 ```bash
-git clone <repository-url>
-
-cd jameclaw
+git clone https://github.com/HoratiuCode/Jameclaw.git
+cd Jameclaw
 make deps
 
-# Build core binary
+# Core CLI
 make build
 
-# Build Web UI Launcher (required for WebUI mode)
+# Web console (needs pnpm for the frontend build)
 make build-launcher
 
-# Build and install the macOS desktop app. This keeps only the /Applications
-# copy registered, so the development build does not appear as a second app.
-make install-macos-app
-
-# Optional: build the TUI launcher
+# Optional: terminal launcher
 go build -o build/jameclaw-launcher-tui ./cmd/jameclaw-launcher-tui
 
-# Build for multiple platforms
-make build-all
+# macOS desktop app. This keeps only the /Applications copy registered.
+make install-macos-app
 
-# Build for Raspberry Pi Zero 2 W (32-bit: make build-linux-arm; 64-bit: make build-linux-arm64)
+# Every supported platform, or just Raspberry Pi Zero 2 W
+make build-all
 make build-pi-zero
 
-# Build and install
 make install
 ```
 
@@ -210,27 +198,28 @@ Open the WebUI, then:
 
 If you are using the core CLI without the launcher, the first command is `jameclaw install`, not bare `jameclaw`.
 
-For detailed WebUI documentation, see [docs.jameclaw.io](https://docs.jameclaw.io).
+For detailed WebUI documentation, see [jameclaw.xyz/jameclaw-docs](https://jameclaw.xyz/jameclaw-docs).
 
 <details>
 <summary><b>Docker (alternative)</b></summary>
 
+There is no published JameClaw image. `docker.io/sipeed/jameclaw` does not exist. Compose builds the gateway from `docker/Dockerfile`. Upstream PicoClaw publishes `docker.io/sipeed/picoclaw`, which is a different tree. The web console is `make build-launcher`; this repo has no launcher image build.
+
 ```bash
 # 1. Clone this repo
-git clone <repository-url>
-cd jameclaw
+git clone https://github.com/HoratiuCode/Jameclaw.git
+cd Jameclaw
 
 # 2. First run — auto-generates docker/data/config.json then exits
 #    (only triggers when both config.json and workspace/ are missing)
-docker compose -f docker/docker-compose.yml --profile launcher up
+docker compose -f docker/docker-compose.yml --profile gateway up --build
 # The container prints "First-run setup complete." and stops.
 
 # 3. Set your API keys
 vim docker/data/config.json
 
 # 4. Start
-docker compose -f docker/docker-compose.yml --profile launcher up -d
-# Open http://localhost:18800
+docker compose -f docker/docker-compose.yml --profile gateway up -d --build
 ```
 
 > **Docker / VM users:** The Gateway listens on `127.0.0.1` by default. Set `JAMECLAW_GATEWAY_HOST=0.0.0.0` or use the `-public` flag to make it accessible from the host.
@@ -240,11 +229,10 @@ docker compose -f docker/docker-compose.yml --profile launcher up -d
 docker compose -f docker/docker-compose.yml logs -f
 
 # Stop
-docker compose -f docker/docker-compose.yml --profile launcher down
+docker compose -f docker/docker-compose.yml --profile gateway down
 
-# Update
-docker compose -f docker/docker-compose.yml pull
-docker compose -f docker/docker-compose.yml --profile launcher up -d
+# Rebuild after pulling new commits
+docker compose -f docker/docker-compose.yml --profile gateway up -d --build
 ```
 
 </details>
@@ -265,7 +253,7 @@ jameclaw-launcher-tui
 
 Use the TUI menus to: **1)** Configure credentials and models -> **2)** Enable a channel -> **3)** Start the gateway -> **4)** Monitor logs and chat.
 
-For detailed TUI documentation, see [docs.jameclaw.io](https://docs.jameclaw.io).
+For detailed TUI documentation, see [jameclaw.xyz/jameclaw-docs](https://jameclaw.xyz/jameclaw-docs).
 
 ### ⌨️ Terminal Agent
 
@@ -422,7 +410,7 @@ jameclaw gateway
 
 The agent runs on whichever default model you configure in `config.json`.
 
-In this fork, the practical setup paths are:
+In JameClaw, the practical setup paths are:
 
 - add API-key-based models from the Web Console credentials and models pages
 - pick a local model such as Ollama for offline or self-hosted use
@@ -474,7 +462,7 @@ Typical flow:
 - start the gateway
 - talk to the same agent through that channel using the same local model and workspace
 
-This fork is most clearly tuned around Telegram-first setup in onboarding, but the codebase also includes broader channel support. For the full channel list and setup guides, see [Chat Apps Configuration](docs/chat-apps.md).
+JameClaw is most clearly tuned around Telegram-first setup in onboarding, but the codebase also includes broader channel support. For the full channel list and setup guides, see [Chat Apps Configuration](docs/chat-apps.md).
 
 ## 🔧 Tools
 
